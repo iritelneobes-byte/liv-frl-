@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0e1015"><link rel="manifest" href="manifest.json"><title>Livery Gen</title><style>
+:root{--bg:#0e1015;--card:#181b23;--card2:#1f232d;--tx:#eef0f6;--mut:#8b93a7;--ac:#ff4d45;--ac2:#ff7a45;--bd:#2a2f3c;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+.top{display:flex;gap:12px;align-items:center;padding:14px 16px;position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg),rgba(14,16,21,.92))}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-size:22px}
+.top b{display:block;font-size:17px}.top small{color:var(--mut)}
+main{max-width:620px;margin:0 auto;padding:4px 14px 100px}.pg{display:none}.pg.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0}
+.stage{position:relative;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--bd);aspect-ratio:1/1;display:grid;place-items:center}
+.stage canvas{width:100%;height:100%;object-fit:contain;display:block;background:#7a7a7a}
+#ph{position:absolute;color:var(--mut);pointer-events:none;background:rgba(0,0,0,.55);padding:8px 14px;border-radius:20px}
+.bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.12)}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .15s}
+.pick{display:block;margin:12px 0 0}.pick span{display:block;text-align:center;padding:13px;border-radius:14px;background:var(--card2);border:1px dashed var(--mut);font-weight:600}
+label.l{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin:12px 0 2px}label.l b{color:var(--tx)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+input,select,textarea{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit}
+textarea{font:12px/1.4 ui-monospace,Menlo,monospace;min-height:80px}
+.btns{display:flex;gap:10px;margin-top:14px}button{flex:1;border:0;border-radius:14px;padding:14px;font:600 15px system-ui;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+button.g{background:var(--card2);color:var(--tx);border:1px solid var(--bd)}button:disabled{opacity:.45}
+pre{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px;font:11px/1.4 ui-monospace,Menlo,monospace;max-height:160px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:10px 0}
+.st{color:var(--mut);font-size:13px;margin-top:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(24,27,35,.96);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:9}
+nav button{background:none;border-radius:0;color:var(--mut);padding:12px 4px;font-size:12px}nav button.on{color:var(--ac)}nav i{display:block;font-style:normal;font-size:20px}
+</style></head><body>
+<header class="top"><div class="logo">&#127950;</div><div><b>Livery Gen</b><small>Picture to FR Legends livery code</small></div></header>
+<main>
+<section id="p-create" class="pg on">
+ <div class="stage"><canvas id="out" width="256" height="256"></canvas><div id="ph">Pick a picture to start</div><div class="bar"><i id="bar"></i></div></div>
+ <label class="pick"><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden><span>Choose picture</span></label>
+ <div class="card">
+  <label class="l">Shapes <b id="nv">300</b></label><input type="range" id="n" min="20" max="1290" step="10" value="300">
+  <label class="l">Quality <b id="qv">3</b></label><input type="range" id="q" min="1" max="8" value="3">
+  <label class="l">Shape types</label><select id="types"><option value="all">Rectangles, ellipses, triangles</option><option value="both">Rectangles + ellipses</option><option value="rect">Rectangles only</option><option value="ellipse">Ellipses only</option></select>
+  <label class="l">Enhance picture</label><select id="enh"><option value="auto">Auto enhance</option><option value="vivid">Vivid colors</option><option value="clean">Clean and smooth</option><option value="sharp">Sharp details</option><option value="off">Off</option></select>
+  <label class="l">Strength <b id="strv">60</b></label><input type="range" id="str" min="0" max="100" value="60">
+  <button class="g" id="prev" style="margin-top:10px;width:100%">Preview enhance</button>
+  <div class="btns"><button id="go" disabled>Generate</button><button class="g" id="stop" disabled>Stop</button></div>
+  <div class="st" id="status">Pick an image to begin.</div>
+ </div>
+ <div class="card"><b>Livery code</b><pre id="code">Nothing yet.</pre><button class="g" id="copy" disabled>Copy code</button><div class="st" id="encnote">Paste it in the Body editor of FR Legends (Import).</div></div>
+</section>
+<section id="p-set" class="pg"><div class="card"><b>Settings</b><div class="st">Values read from real FR Legends exports.</div>
+ <label class="l">Header lines</label><textarea id="hdr" style="min-height:56px">FFFF00000000006400640000FFFFFFFF0009
+&lt;</textarea>
+ <div class="grid"><div><label class="l">Rectangle ID</label><input id="rid" value="0002"></div><div><label class="l">Ellipse ID</label><input id="eid" value="0003"></div>
+ <div><label class="l">Triangle ID</label><input id="tid" value="0004"></div><div><label class="l">Right triangle ID</label><input id="sid" value="0005"></div>
+ <div><label class="l">Canvas half-width</label><input id="hw" type="number" value="1024"></div><div><label class="l">Canvas half-height</label><input id="hh" type="number" value="1024"></div>
+ <div><label class="l">Size per position unit</label><input id="sz" type="number" step="0.05" value="0.4"></div><div><label class="l">Rotate the other way</label><input id="rf" type="checkbox" style="width:24px;height:24px"></div></div></div></section>
+<section id="p-tools" class="pg"><div class="card"><b>Format tools</b><div class="st">Paste a livery code to analyze it, or build a test sheet from its shape IDs.</div>
+ <textarea id="an" placeholder="Paste an exported livery code"></textarea>
+ <div class="btns"><button class="g" id="anb">Analyze</button><button class="g" id="sheet">Test sheet</button></div><pre id="anout" hidden></pre></div></section>
+</main>
+<nav><button class="on" data-p="create"><i>&#127912;</i>Create</button><button data-p="set"><i>&#9881;</i>Settings</button><button data-p="tools"><i>&#128295;</i>Tools</button></nav>
+<script>
+/* ====== ENCODER: the only part that depends on FR Legends' format ======
+   shapes: [{t:'rect'|'ellipse', x,y,w,h (centre + half-size, 0..1 of image), a (degrees), r,g,b}]
+   Return the code string for the game, or null to fall back to JSON. */
+const h4=n=>(Math.round(n)&0xFFFF).toString(16).toUpperCase().padStart(4,'0');
+const h2=n=>Math.max(0,Math.min(255,n)).toString(16).toUpperCase().padStart(2,'0');
+function rec(id,x,y,w,h,a,r,g,b,al){return h4(id)+h4(x)+h4(y)+h4(w)+h4(h)+h4(a)+h2(r)+h2(g)+h2(b)+h2(al)+'0001'}
+function cfg(){return{hdr:$('hdr').value.trim(),rid:parseInt($('rid').value,16)||0,tid:parseInt($('tid').value,16)||4,sid:parseInt($('sid').value,16)||5,eid:parseInt($('eid').value,16)||0,hw:+$('hw').value||1030,hh:+$('hh').value||470,sz:+$('sz').value||1}}
+// Record layout decoded from a real export: ID, x, y, width, height, rotation (degrees), RGBA, flag. All 16-bit hex, x/y signed.
+function encodeLivery(sh){
+  const c=cfg(),s=Math.min(2*c.hw/W,2*c.hh/H),L=[];
+  if(!c.rid||(sh.some(q=>q.t==='ellipse')&&!c.eid))return null;
+  sh.forEach((q,i)=>{
+    if(i===0){L.push(rec(c.rid,0,0,H*s*c.sz,W*s*c.sz,0,q.r,q.g,q.b,255));return}
+    L.push(rec(({rect:c.rid,ellipse:c.eid,tri:c.tid,rtri:c.sid})[q.t],-(q.y*H-H/2)*s,(q.x*W-W/2)*s,2*q.h*H*s*c.sz,2*q.w*W*s*c.sz,(($('rf').checked?-1:1)*Math.round(q.a)%360+360)%360,q.r,q.g,q.b,255));
+  });
+  return c.hdr+'\n'+L.join('\n');
+}
+
+const $=id=>document.getElementById(id);
+const S=200; // working resolution (longest side)
+let T,cur,W,H,shapes=[],running=false,srcImg;
+const out=$('out'),octx=out.getContext('2d');
+
+$('n').oninput=e=>$('nv').textContent=e.target.value;
+$('q').oninput=e=>$('qv').textContent=e.target.value;
+
+$('file').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const img=new Image();
+  img.onload=()=>{
+    srcImg=img; const k=Math.min(1,S/Math.max(img.width,img.height));
+    W=Math.max(8,Math.round(img.width*k)); H=Math.max(8,Math.round(img.height*k));
+    const c=document.createElement('canvas'); c.width=W;c.height=H;
+    const x=c.getContext('2d'); x.drawImage(img,0,0,W,H);
+    T=x.getImageData(0,0,W,H).data;
+    out.width=W*3;out.height=H*3; reset(); $('go').disabled=false;
+    $('status').textContent='Ready: '+img.width+'×'+img.height+' px.';
+  };
+  img.src=URL.createObjectURL(f);
+};
+
+function reset(){
+  shapes=[]; cur=new Uint8ClampedArray(W*H*4);
+  let r=0,g=0,b=0,n=W*H;
+  for(let i=0;i<n;i++){const a=T[i*4+3]/255;r+=T[i*4]*a+255*(1-a);g+=T[i*4+1]*a+255*(1-a);b+=T[i*4+2]*a+255*(1-a)}
+  r=Math.round(r/n);g=Math.round(g/n);b=Math.round(b/n);
+  for(let i=0;i<n;i++){cur[i*4]=r;cur[i*4+1]=g;cur[i*4+2]=b;cur[i*4+3]=255}
+  shapes.push({t:'rect',cx:W/2,cy:H/2,rx:W/2,ry:H/2,a:0,r,g,b});
+  draw();
+}
+
+function draw(){
+  octx.fillStyle='#888';octx.fillRect(0,0,out.width,out.height);
+  const k=out.width/W;
+  for(const s of shapes){
+    octx.save();octx.translate(s.cx*k,s.cy*k);octx.rotate(s.a);
+    octx.fillStyle=`rgb(${s.r},${s.g},${s.b})`;
+    if(s.t==='rect')octx.fillRect(-s.rx*k,-s.ry*k,2*s.rx*k,2*s.ry*k);
+    else if(s.t==='ellipse'){octx.beginPath();octx.ellipse(0,0,s.rx*k,s.ry*k,0,0,7);octx.fill()}else{const X=s.rx*k,Y=s.ry*k;octx.beginPath();if(s.t==='tri'){octx.moveTo(-X,0);octx.lineTo(X,-Y);octx.lineTo(X,Y)}else{octx.moveTo(-X,-Y);octx.lineTo(X,-Y);octx.lineTo(X,Y)}octx.closePath();octx.fill()}
+    octx.restore();
+  }
+}
+
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function inS(s,u,v,ok){
+  if(s.t==='tri')return Math.abs(u)<=s.rx&&Math.abs(v)<=s.ry*(u+s.rx)/(2*s.rx);
+  if(s.t==='rtri')return Math.abs(u)<=s.rx&&v>=-s.ry&&v<=s.ry/s.rx*u;
+  return ok;
+}
+function randShape(types){
+  const pool=types==='all'?['rect','ellipse','tri','rtri']:types==='both'?['rect','ellipse']:[types];const t=pool[Math.floor(Math.random()*pool.length)];
+  const m=Math.random()<.6?.25:.7;
+  return {t,cx:rnd(0,W),cy:rnd(0,H),rx:rnd(2,W*m/2+2),ry:rnd(2,H*m/2+2),a:rnd(0,Math.PI*2)};
+}
+function mutate(s){
+  const c={...s},k=Math.floor(Math.random()*4),d=(Math.random()-.5)*2;
+  if(k===0){c.cx+=d*W*.06;c.cy+=Math.random()*H*.12-H*.06}
+  else if(k===1)c.rx=Math.max(1.5,c.rx*(1+d*.25));
+  else if(k===2)c.ry=Math.max(1.5,c.ry*(1+d*.25));
+  else c.a+=d*.5;
+  return c;
+}
+// evaluate: sets optimal colour, returns error change (lower is better)
+function evalShape(s){
+  const R=s.rx+s.ry,x0=Math.max(0,Math.floor(s.cx-R)),x1=Math.min(W-1,Math.ceil(s.cx+R));
+  const y0=Math.max(0,Math.floor(s.cy-R)),y1=Math.min(H-1,Math.ceil(s.cy+R));
+  const co=Math.cos(s.a),si=Math.sin(s.a),px=[];
+  let sr=0,sg=0,sb=0;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const dx=x+.5-s.cx,dy=y+.5-s.cy,u=dx*co+dy*si,v=-dx*si+dy*co;
+    const ok=s.t==='rect'?(Math.abs(u)<=s.rx&&Math.abs(v)<=s.ry):((u*u)/(s.rx*s.rx)+(v*v)/(s.ry*s.ry)<=1);
+    if(inS(s,u,v,ok)){const i=(y*W+x)*4;px.push(i);sr+=T[i];sg+=T[i+1];sb+=T[i+2]}
+  }
+  if(px.length<4)return Infinity;
+  const n=px.length;s.r=Math.round(sr/n);s.g=Math.round(sg/n);s.b=Math.round(sb/n);
+  let d=0;
+  for(const i of px){
+    const a=cur[i]-T[i],b=cur[i+1]-T[i+1],c=cur[i+2]-T[i+2];
+    const e=s.r-T[i],f=s.g-T[i+1],g=s.b-T[i+2];
+    d+=e*e+f*f+g*g-a*a-b*b-c*c;
+  }
+  return d;
+}
+function commit(s){
+  const R=s.rx+s.ry,x0=Math.max(0,Math.floor(s.cx-R)),x1=Math.min(W-1,Math.ceil(s.cx+R));
+  const y0=Math.max(0,Math.floor(s.cy-R)),y1=Math.min(H-1,Math.ceil(s.cy+R));
+  const co=Math.cos(s.a),si=Math.sin(s.a);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const dx=x+.5-s.cx,dy=y+.5-s.cy,u=dx*co+dy*si,v=-dx*si+dy*co;
+    const ok=s.t==='rect'?(Math.abs(u)<=s.rx&&Math.abs(v)<=s.ry):((u*u)/(s.rx*s.rx)+(v*v)/(s.ry*s.ry)<=1);
+    if(inS(s,u,v,ok)){const i=(y*W+x)*4;cur[i]=s.r;cur[i+1]=s.g;cur[i+2]=s.b}
+  }
+}
+function step(types,q){
+  let best=null,bd=Infinity;
+  for(let i=0;i<20*q;i++){const s=randShape(types),d=evalShape(s);if(d<bd){bd=d;best=s}}
+  for(let i=0;i<25*q;i++){const m=mutate(best),d=evalShape(m);if(d<bd){bd=d;best=m}}
+  if(best&&bd<0){commit(best);shapes.push(best)}
+}
+
+$('go').onclick=()=>{
+  if(!T)return; reset(); running=true;
+  $('go').disabled=true;$('stop').disabled=false;$('copy').disabled=true;
+  const N=+$('n').value,q=+$('q').value,types=$('types').value;
+  (function loop(){
+    if(!running||shapes.length>=N){finish();return}
+    const t0=performance.now();
+    while(performance.now()-t0<40&&shapes.length<N)step(types,q);
+    draw();$('status').textContent=`Placed ${shapes.length} / ${N} shapes`;
+    setTimeout(loop,0);
+  })();
+};
+$('stop').onclick=()=>{running=false};
+
+function finish(){
+  running=false;$('go').disabled=false;$('stop').disabled=true;
+  $('status').textContent=`Done: ${shapes.length} shapes.`;
+  const norm=shapes.map(s=>({t:s.t,x:+(s.cx/W).toFixed(4),y:+(s.cy/H).toFixed(4),w:+(s.rx/W).toFixed(4),h:+(s.ry/H).toFixed(4),a:+(((s.a*180/Math.PI)%360+360)%360).toFixed(1),r:s.r,g:s.g,b:s.b}));
+  let code=null;try{code=encodeLivery(norm)}catch(e){}
+  if(code){$('code').textContent=code;$('encnote').textContent='Paste this into the Body import in FR Legends.'}
+  else{$('code').textContent=JSON.stringify(norm);$('encnote').textContent='This is the shape list as JSON, not a game code. Fill in the shape IDs in Settings first (the analyzer and test sheet below help find them).'}
+  $('copy').disabled=false;
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('code'));getSelection().removeAllRanges();getSelection().addRange(r)}setTimeout(()=>$('copy').textContent='Copy',1500)};
+
+$('sheet').onclick=()=>{
+  const o=$('anout');o.hidden=false;
+  const ids=(window.sampleIds||[]).filter(i=>i<0xFFF0);
+  if(!ids.length){o.textContent='Paste your export above and press Analyze first.';return}
+  const c=cfg(),L=[],cols=10,rows=Math.ceil(ids.length/cols),txt=[];
+  ids.forEach((id,i)=>{
+    const col=i%cols,row=Math.floor(i/cols),k=n=>{const q=(n+i*37/30)%12;return Math.round(255*(.5-.5*Math.max(-1,Math.min(q-3,9-q,1))))};
+    L.push(rec(id,(col-4.5)*200,(row-(rows-1)/2)*90,70,70,0,k(0),k(8),k(4),255));
+    (txt[row]=txt[row]||[]).push(h4(id));
+  });
+  $('code').textContent=c.hdr+'\n'+L.join('\n');$('copy').disabled=false;
+  $('encnote').textContent='Test sheet: one 70×70 shape per ID. Import it into the Body editor.';
+  o.textContent='Grid order, left to right, top row first (assuming y goes down; flip if not):\n'+txt.map((r,i)=>'Row '+(i+1)+': '+r.join(' ')).join('\n')+'\nTell me which IDs look like a plain rectangle and a plain ellipse, and send a screenshot.';
+};
+$('anb').onclick=()=>{
+  const s=$('an').value.trim(),o=$('anout');o.hidden=false;
+  if(!s){o.textContent='Paste a code first.';return}
+  const lines=s.split(/\r?\n/).map(l=>l.trim()).filter(l=>/^[0-9A-Fa-f]{36}$/.test(l));
+  if(lines.length>2){
+    const P=lines.map(l=>{const n=i=>parseInt(l.substr(i*4,4),16),sg=v=>v>32767?v-65536:v;return{id:n(0),x:sg(n(1)),y:sg(n(2)),w:n(3),h:n(4),a:n(5),f:n(8)}});
+    const ids={};P.forEach(p=>ids[p.id]=(ids[p.id]||0)+1);
+    const rg=k=>{const v=P.map(p=>p[k]);return Math.min(...v)+' to '+Math.max(...v)};
+    window.sampleIds=Object.keys(ids).map(Number).sort((a,b)=>a-b);
+    o.textContent='Records: '+P.length+' (ID, x, y, width, height, rotation, RGBA, flag)\nx: '+rg('x')+'\ny: '+rg('y')+'\nwidth: '+rg('w')+'\nheight: '+rg('h')+'\nrotation: '+rg('a')+'\nUnique shape IDs: '+window.sampleIds.length+'\n'+window.sampleIds.map(i=>h4(i)+' ×'+ids[i]).join('  ');
+    return;
+  }
+  const cs={};for(const ch of s)cs[ch]=(cs[ch]||0)+1;
+  const chars=Object.keys(cs).sort().join('');
+  let L=['Length: '+s.length,'Distinct characters ('+chars.length+'): '+(chars.length>70?chars.slice(0,70)+'…':chars)];
+  try{JSON.parse(s);L.push('Valid JSON.')}catch(e){}
+  if(/^[A-Za-z0-9+/_=-]+$/.test(s)){
+    try{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));
+      const hex=[...b.slice(0,48)].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join(' ');
+      const txt=[...b.slice(0,120)].map(c=>{const n=c.charCodeAt(0);return n>31&&n<127?c:'.'}).join('');
+      L.push('Base64 decodes to '+b.length+' bytes.','First bytes (hex): '+hex,'As text: '+txt);
+      if(b.charCodeAt(0)===0x1f&&b.charCodeAt(1)===0x8b)L.push('Looks gzip-compressed.');
+    }catch(e){L.push('Not valid Base64.')}
+  }else L.push('Not plain Base64 (contains other symbols).');
+  L.push('Head: '+s.slice(0,80),'Tail: '+s.slice(-40));
+  o.textContent=L.join('\n');
+};
+
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));scrollTo(0,0)}));
+document.getElementById('file').addEventListener('change',()=>{document.getElementById('ph').style.display='none';document.querySelector('.pick span').textContent='Change picture'});
+new MutationObserver(()=>{const m=/(\d+) \/ (\d+)/.exec(document.getElementById('status').textContent);
+ document.getElementById('bar').style.width=m?(100*m[1]/m[2])+'%':(/Done/.test(document.getElementById('status').textContent)?'100%':'0')}).observe(document.getElementById('status'),{childList:true,characterData:true,subtree:true});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+let T0=null,lastOut=null;
+const PRE={auto:{st:1,c:1.1,s:1.15,sh:.6,sm:1},vivid:{c:1.2,s:1.5,sh:.3,sm:0},clean:{c:1.05,s:1.1,sh:0,sm:2},sharp:{c:1.1,s:1.1,sh:1.3,sm:0}};
+function smoothA(a,r){if(r<1)return a;const o=new Uint8ClampedArray(a.length);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;let r0=0,g0=0,b0=0,ws=0;
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=(yy*W+xx)*4;
+   const d=(a[j]-a[i])**2+(a[j+1]-a[i+1])**2+(a[j+2]-a[i+2])**2,w=Math.exp(-d/1800);r0+=a[j]*w;g0+=a[j+1]*w;b0+=a[j+2]*w;ws+=w}
+  o[i]=r0/ws;o[i+1]=g0/ws;o[i+2]=b0/ws;o[i+3]=a[i+3]}
+ return o}
+function sharpenA(a,m){if(m<=0)return a;const o=Uint8ClampedArray.from(a);
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=(y*W+x)*4;for(let c=0;c<3;c++){let t=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)t+=a[((y+dy)*W+x+dx)*4+c];o[i+c]=a[i+c]+m*(a[i+c]-t/9)}}
+ return o}
+function toneA(a,st,c,s){let lo=0,hi=255;
+ if(st){const h=new Uint32Array(256),n=W*H;for(let i=0;i<a.length;i+=4)h[Math.round(.299*a[i]+.587*a[i+1]+.114*a[i+2])]++;
+  let t=0;for(lo=0;lo<255&&(t+=h[lo])<n*.01;lo++);t=0;for(hi=255;hi>0&&(t+=h[hi])<n*.01;hi--);if(hi-lo<30){lo=0;hi=255}}
+ const o=Uint8ClampedArray.from(a);
+ for(let i=0;i<a.length;i+=4){const v=[0,1,2].map(q=>((a[i+q]-lo)*255/(hi-lo)-128)*c+128),L=.299*v[0]+.587*v[1]+.114*v[2];for(let q=0;q<3;q++)o[i+q]=L+(v[q]-L)*s}
+ return o}
+function enhance(){
+ if(!T)return;if(T!==lastOut)T0=Uint8ClampedArray.from(T);
+ const p=PRE[$('enh').value],k=+$('str').value/100;let o=Uint8ClampedArray.from(T0);
+ if(p){o=smoothA(o,Math.round(p.sm*k));o=toneA(o,p.st,1+(p.c-1)*k,1+(p.s-1)*k);o=sharpenA(o,p.sh*k)}
+ T=o;lastOut=o}
+function previewEnh(){if(!T)return;enhance();const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(Uint8ClampedArray.from(T),W,H),0,0);octx.drawImage(c,0,0,out.width,out.height)}
+$('prev').onclick=previewEnh;
+$('str').oninput=e=>$('strv').textContent=e.target.value;
+const _go=$('go').onclick;$('go').onclick=()=>{enhance();_go()};
+</script></body></html>
