@@ -1,1 +1,1 @@
-
+# Livery Gen\n\nPicture to FR Legends livery code. Runs fully offline.\n\n1. Create a GitHub repo and upload everything in this folder (keep the `.github` folder).\n2. Open the Actions tab, run **Build APK** (it also runs on every push).\n3. When it finishes, download the `LiveryGen-apk` artifact, unzip it and install `app-debug.apk`.\n
