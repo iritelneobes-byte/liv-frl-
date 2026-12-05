@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="player_button_text">14sp</dimen>
+    <dimen name="player_button_min_height">44dp</dimen>
+    <dimen name="player_button_padding">8dp</dimen>
+</resources>
